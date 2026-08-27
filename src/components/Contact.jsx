@@ -1,0 +1,236 @@
+import React, { useRef, useState } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import emailjs from '@emailjs/browser';
+
+// EmailJS credentials
+const EMAILJS_SERVICE_ID = 'service_smcb0fp';
+const EMAILJS_TEMPLATE_ID = 'template_b1n96kr';
+const EMAILJS_PUBLIC_KEY = '96vs2vecwRwNs-4fh';
+
+const Contact = () => {
+  const ref = useRef(null);
+  
+  // React Form State tracking
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    message: '',
+    permission: false
+  });
+
+  // Submission status: 'idle' | 'sending' | 'success' | 'error'
+  const [status, setStatus] = useState('idle');
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"]
+  });
+  
+  // Parallax translation for the big background text
+  const y = useTransform(scrollYProgress, [0, 1], ["-10%", "20%"]);
+
+  // Handle input changes dynamically
+  const handleChange = (e) => {
+    const { id, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [id]: type === 'checkbox' ? checked : value
+    }));
+  };
+
+  // Handle form submission - sends the email directly via EmailJS (no mail app / Chrome popup)
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!formData.permission) {
+      alert("Please accept the contact permission checkbox.");
+      return;
+    }
+
+    setStatus('sending');
+
+    const templateParams = {
+      first_name: formData.firstName,
+      last_name: formData.lastName,
+      email: formData.email,
+      message: formData.message,
+    };
+
+    emailjs
+      .send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams, {
+        publicKey: EMAILJS_PUBLIC_KEY,
+      })
+      .then(() => {
+        setStatus('success');
+        setFormData({ firstName: '', lastName: '', email: '', message: '', permission: false });
+        setTimeout(() => setStatus('idle'), 5000);
+      })
+      .catch((error) => {
+        console.error('EmailJS error:', error);
+        setStatus('error');
+        setTimeout(() => setStatus('idle'), 5000);
+      });
+  };
+
+  return (
+    <section ref={ref} id="contact" className="bg-[#0b0b0b] w-full min-h-screen relative overflow-hidden flex items-end pt-32 pb-0 border-t border-white/10 select-none">
+      
+      {/* Background Cinematic Red Ambient Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-600/15 rounded-full blur-[160px] pointer-events-none z-0"></div>
+
+      {/* Huge Background Parallax Netflix Watermark Text */}
+      <motion.div 
+        style={{ y }}
+        className="absolute top-0 left-0 w-full h-full flex flex-col justify-start items-center overflow-hidden pointer-events-none z-0 pt-16 md:pt-12 opacity-10"
+      >
+        <h1 
+          className="text-[25vw] leading-[0.75] font-black text-blue-600 uppercase tracking-tighter select-none scale-y-[1.6] origin-top"
+          style={{ fontFamily: "'Bebas Neue', 'Impact', sans-serif" }}
+        >
+          CONTACT
+        </h1>
+      </motion.div>
+
+      {/* Form Card Overlay */}
+      <div className="relative z-10 w-full flex justify-end items-end">
+        <motion.div 
+          initial={{ opacity: 0, y: 50 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="bg-[#141414]/95 backdrop-blur-2xl border-t border-l border-white/15 w-full md:w-[90%] lg:w-[82%] p-8 md:p-16 text-white flex flex-col justify-between rounded-tl-[3rem] shadow-[0_-25px_60px_rgba(0,0,0,0.9)] relative overflow-hidden"
+        >
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 bg-gradient-to-r from-transparent via-blue-600 to-transparent opacity-90"></div>
+
+          <div className="flex items-center justify-between mb-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded bg-blue-600/10 border border-blue-600/30 text-xs font-mono uppercase tracking-widest text-blue-500">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span>
+              <span>GET IN TOUCH</span>
+            </div>
+            <span className="text-xs font-mono text-white/40 tracking-wider hidden md:block">
+              // LET'S BUILD SOMETHING CINEMATIC
+            </span>
+          </div>
+
+          <div className="mb-12 md:mb-16">
+            <a
+              href="mailto:santhoshkumar243276@gmail.com"
+              className="text-lg md:text-xl font-medium text-white/90 hover:text-blue-500 transition-colors"
+            >
+              santhoshkumar243276@gmail.com
+            </a>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-12 md:gap-16 w-full">
+            <div className="flex flex-col md:flex-row gap-12 md:gap-20 w-full">
+              
+              {/* Left Column */}
+              <div className="flex-1 flex flex-col gap-10">
+                <div className="relative">
+                  <input 
+                    type="text" 
+                    id="firstName" 
+                    value={formData.firstName}
+                    onChange={handleChange}
+                    placeholder="First Name" 
+                    required
+                    className="w-full bg-transparent border-b border-white/20 pb-3 text-lg focus:outline-none focus:border-blue-600 transition-colors placeholder-white/40 font-medium rounded-none text-white"
+                  />
+                </div>
+                <div className="relative">
+                  <input 
+                    type="text" 
+                    id="lastName" 
+                    value={formData.lastName}
+                    onChange={handleChange}
+                    placeholder="Last Name" 
+                    required
+                    className="w-full bg-transparent border-b border-white/20 pb-3 text-lg focus:outline-none focus:border-blue-600 transition-colors placeholder-white/40 font-medium rounded-none text-white"
+                  />
+                </div>
+                <div className="relative">
+                  <input 
+                    type="email" 
+                    id="email" 
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Email Address" 
+                    required
+                    className="w-full bg-transparent border-b border-white/20 pb-3 text-lg focus:outline-none focus:border-blue-600 transition-colors placeholder-white/40 font-medium rounded-none text-white"
+                  />
+                </div>
+              </div>
+
+              {/* Right Column */}
+              <div className="flex-1 flex flex-col">
+                <div className="relative h-full flex flex-col">
+                  <textarea 
+                    id="message" 
+                    value={formData.message}
+                    onChange={handleChange}
+                    placeholder="Type your message here..." 
+                    required
+                    className="w-full h-full min-h-[140px] bg-transparent border-b border-white/20 pb-3 text-lg focus:outline-none focus:border-blue-600 transition-colors placeholder-white/40 font-medium resize-none rounded-none text-white"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Section */}
+            <div className="flex flex-col md:flex-row gap-12 mt-4 pt-6 border-t border-white/10">
+              {/* Left text */}
+              <div className="flex-1 flex items-start gap-4 text-sm font-light text-white/70">
+                <input 
+                  type="checkbox" 
+                  id="permission" 
+                  checked={formData.permission}
+                  onChange={handleChange}
+                  className="mt-1 w-4 h-4 rounded-sm border-white/30 bg-transparent text-blue-600 focus:ring-0 focus:ring-offset-0 cursor-pointer" 
+                  style={{ accentColor: "#2563EB" }}
+                />
+                <label htmlFor="permission" className="cursor-pointer max-w-[280px] leading-snug">
+                  I give permission to contact me at this email address.
+                </label>
+              </div>
+
+              {/* Right text & button */}
+              <div className="flex-1 flex flex-col gap-8 text-xs text-white/50 font-light">
+                <p className="leading-relaxed max-w-[400px]">
+                  This site is protected by security protocols and industry-standard privacy guidelines.
+                </p>
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-6">
+                  <div className="flex flex-col gap-2">
+                    <p className="max-w-[250px] leading-relaxed">
+                      Ready to start a project or collaboration? Send a direct signal.
+                    </p>
+                    {status === 'success' && (
+                      <p className="text-green-500 text-xs font-mono">✓ Message sent successfully!</p>
+                    )}
+                    {status === 'error' && (
+                      <p className="text-red-500 text-xs font-mono">✗ Failed to send. Please try again.</p>
+                    )}
+                  </div>
+                  
+                  <button 
+                    type="submit" 
+                    disabled={status === 'sending'}
+                    className="px-8 py-3.5 rounded bg-blue-600 text-white font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:bg-blue-700 transition-all duration-300 group whitespace-nowrap shadow-[0_0_20px_rgba(37,99,235,0.6)] hover:scale-105 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  >
+                    {status === 'sending' ? 'Sending...' : status === 'success' ? 'Message Sent!' : 'Send Message'}
+                    <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+export default Contact;
